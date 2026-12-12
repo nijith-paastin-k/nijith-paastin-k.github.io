@@ -1139,6 +1139,97 @@ nav{gap:2.4rem}
 .tl-logo{--tw:156px;--th:74px;--px:12px;--py:8px;width:var(--tw);height:var(--th);max-width:none;padding:var(--py) var(--px);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tl-logo img{display:block;width:auto;height:auto;max-width:calc(var(--tw) - var(--px)*2);max-height:calc(var(--th) - var(--py)*2);object-fit:contain}
 @media(max-width:700px){.tl-logo{--tw:150px;--th:70px}}
+
+/* ═════════ LIQUID GLASS LAYER ═════════ */
+@property --lq-glow{syntax:"<number>";inherits:false;initial-value:0}
+:root{
+  --lq-fill:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.022) 52%,rgba(255,255,255,.05));
+  --lq-base:72%;
+  --lq-rim:inset 0 1px 0 rgba(255,255,255,.17),inset 1px 0 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(255,255,255,.035),inset 0 0 26px rgba(255,255,255,.025);
+  --lq-drop:0 22px 46px -14px rgba(0,0,0,.6);
+  --lq-sheen:255,255,255;
+}
+[data-theme="light"]{
+  --lq-fill:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%,rgba(255,255,255,.8));
+  --lq-base:60%;
+  --lq-rim:inset 0 1px 0 rgba(255,255,255,1),inset 1px 0 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(20,40,60,.05);
+  --lq-drop:0 18px 40px -16px rgba(30,50,70,.22);
+  --lq-sheen:66,133,244;
+}
+
+/* glass surface: translucent base + glossy fill + accent "liquid" tint + pointer sheen */
+.lq{
+  --acc:var(--blue);
+  background-color:color-mix(in srgb,var(--surface) var(--lq-base),transparent)!important;
+  background-image:
+    radial-gradient(320px circle at var(--mx,50%) var(--my,-30%),rgba(var(--lq-sheen),var(--lq-glow)),transparent 62%),
+    radial-gradient(115% 85% at 100% 100%,color-mix(in srgb,var(--acc) 17%,transparent),transparent 58%),
+    var(--lq-fill)!important;
+  box-shadow:var(--lq-rim),var(--lq-drop);
+  transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s,border-color .3s,border-radius .7s var(--ease),--lq-glow .45s ease;
+}
+.lq:hover{--lq-glow:.16;box-shadow:var(--lq-rim),0 28px 56px -14px rgba(0,0,0,.65),0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+[data-theme="light"] .lq:hover{--lq-glow:.22;box-shadow:var(--lq-rim),0 26px 52px -16px rgba(30,50,70,.3),0 0 0 1px color-mix(in srgb,var(--acc) 40%,transparent)}
+/* organic shape shift on the small cards */
+.skill-card.lq:hover,.plat-card.lq:hover,.personal-card.lq:hover,.info-box.lq:hover,.edu-card.lq:hover,.contact-link.lq:hover{border-radius:22px 14px 24px 14px}
+/* per-card liquid colour */
+.sk-r,.pc-r,.cc-r,.tl-r{--acc:var(--red)}.sk-y,.pc-y,.cc-y,.tl-y{--acc:var(--yellow)}.sk-g,.pc-g,.cc-g,.tl-g{--acc:var(--green)}.sk-b,.pc-b,.cc-b,.tl-b{--acc:var(--blue)}
+.tl-item .tl-content{--acc:inherit}
+.tl-r .tl-content{--acc:var(--red)}.tl-y .tl-content{--acc:var(--yellow)}.tl-g .tl-content{--acc:var(--green)}.tl-b .tl-content{--acc:var(--blue)}.tl-w .tl-content{--acc:var(--text2)}
+.pc-stripe-r{--acc:var(--red)}.pc-stripe-y{--acc:var(--yellow)}.pc-stripe-g{--acc:var(--green)}.pc-stripe-b{--acc:var(--blue)}
+.plat-card[data-platform="android"],.plat-card[data-platform="androidtv"]{--acc:var(--green)}.plat-card[data-platform="smarttv"]{--acc:var(--red)}.plat-card[data-platform="desktop"]{--acc:var(--blue)}
+.info-box:nth-child(1){--acc:var(--blue)}.info-box:nth-child(2){--acc:var(--green)}.info-box:nth-child(3){--acc:var(--red)}.info-box:nth-child(4){--acc:var(--yellow)}
+.proj-card.lq{border-color:color-mix(in srgb,var(--acc) 22%,var(--border))}
+/* cert faces and tl cards must keep their own 3D / transforms */
+.cert-front.lq,.cert-back.lq{transition:none}
+
+/* sheen-only variant (no card fill) */
+.lq-lite{background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(var(--lq-sheen),var(--lq-glow)),transparent 62%)!important;transition:transform .2s,background-color .2s,--lq-glow .4s ease}
+.lq-lite:hover{--lq-glow:.12}
+
+/* drifting colour blobs behind each section (what the glass picks up) */
+section[id]:not(#hero){position:relative;overflow:clip}
+.section-wrap,.contact-inner{position:relative;z-index:1}
+.lq-blob{position:absolute;width:680px;height:680px;border-radius:50%;pointer-events:none;z-index:0;opacity:.9;background:radial-gradient(circle,var(--bc) 0%,transparent 66%);animation:lqFloat 28s ease-in-out infinite alternate;will-change:transform}
+.lq-b1{top:-160px;left:-200px;--bc:var(--c1)}
+.lq-b2{bottom:-200px;right:-180px;--bc:var(--c2);animation-duration:36s;animation-direction:alternate-reverse}
+@keyframes lqFloat{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(70px,44px,0) scale(1.14)}100%{transform:translate3d(-40px,84px,0) scale(.94)}}
+#about{--c1:rgba(66,133,244,.20);--c2:rgba(234,67,53,.13)}
+#platforms{--c1:rgba(52,168,83,.17);--c2:rgba(66,133,244,.16)}
+#education{--c1:rgba(251,188,4,.14);--c2:rgba(66,133,244,.16)}
+#skills{--c1:rgba(66,133,244,.18);--c2:rgba(52,168,83,.15)}
+#experience{--c1:rgba(234,67,53,.15);--c2:rgba(251,188,4,.13)}
+#certifications{--c1:rgba(251,188,4,.15);--c2:rgba(234,67,53,.13)}
+#personal{--c1:rgba(52,168,83,.15);--c2:rgba(66,133,244,.15)}
+#projects{--c1:rgba(66,133,244,.17);--c2:rgba(234,67,53,.14)}
+#contact{--c1:rgba(234,67,53,.16);--c2:rgba(251,188,4,.12)}
+[data-theme="light"] .lq-blob{opacity:.75}
+
+/* navigation + pills + buttons: glossy liquid */
+nav{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 10px 34px rgba(0,0,0,.22)}
+[data-theme="light"] nav{background-image:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4));box-shadow:inset 0 -1px 0 rgba(20,40,60,.06),0 8px 28px rgba(30,50,70,.1)}
+.btn{border-radius:999px;background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 54%);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -10px 18px rgba(0,0,0,.14),0 10px 26px rgba(0,0,0,.28)}
+.btn-red{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -10px 18px rgba(120,10,0,.22),0 12px 30px rgba(234,67,53,.42)}
+.btn:hover{transform:translateY(-3px) scale(1.03);filter:saturate(1.15)}
+.btn-outline{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.2)}
+.pf-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.pf-btn.active{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 14px rgba(0,30,120,.22),0 8px 22px rgba(66,133,244,.45)}
+.resume-view-btn,.resume-dl-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,0,0,.25)}
+.qc-btn{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 16px rgba(120,10,0,.2),0 10px 28px rgba(234,67,53,.5);animation:lqBreathe 4.5s ease-in-out infinite}
+@keyframes lqBreathe{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -8px 16px rgba(120,10,0,.2),0 14px 38px rgba(234,67,53,.65)}}
+.qc-item{background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);box-shadow:var(--lq-rim),0 10px 26px rgba(0,0,0,.28)}
+.stats-bar{background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0));box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+
+/* the white logo tiles read as glass chips too */
+.tl-logo{box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -8px 14px rgba(20,40,60,.06),0 10px 26px rgba(0,0,0,.3)}
+
+/* gentler on phones / reduced motion */
+@media(max-width:700px){
+  .lq-blob{width:420px;height:420px;animation-duration:44s}.lq-b2{display:none}
+  .lq{--lq-glow:0!important}
+}
+@media(prefers-reduced-motion:reduce){.lq-blob,.qc-btn{animation:none}.lq,.lq:hover{transition:none}}
+@supports not (color-mix(in srgb,red 10%,transparent)){.lq{background-color:var(--surface)!important}}
 </style>
 </head>
 <body>
@@ -2325,6 +2416,25 @@ document.querySelectorAll('.stat-number').forEach(e=>io.observe(e));
 if(matchMedia('(pointer:fine)').matches)document.querySelectorAll('.btn').forEach(b=>{
  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`});
  b.addEventListener('mouseleave',()=>b.style.transform='')});
+})();
+</script>
+<script>
+/* liquid glass: mark surfaces, add the drifting blobs, and track the pointer for the sheen */
+(function(){
+  var CARDS='.info-box,.skill-card,.plat-card,.tl-content,.personal-card,.proj-card,.edu-card,.contact-link,.cert-front,.cert-back';
+  document.querySelectorAll(CARDS).forEach(function(e){e.classList.add('lq')});
+  document.querySelectorAll('.stat-item').forEach(function(e){e.classList.add('lq-lite')});
+  document.querySelectorAll('section[id]:not(#hero)').forEach(function(sec){
+    var a=document.createElement('i');a.className='lq-blob lq-b1';a.setAttribute('aria-hidden','true');
+    var b=document.createElement('i');b.className='lq-blob lq-b2';b.setAttribute('aria-hidden','true');
+    sec.insertBefore(b,sec.firstChild);sec.insertBefore(a,sec.firstChild);
+  });
+  var raf=0,last=null;
+  document.addEventListener('pointermove',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('.lq,.lq-lite'):null;if(!t)return;last=[t,e.clientX,e.clientY];
+    if(raf)return;raf=requestAnimationFrame(function(){raf=0;var r=last[0].getBoundingClientRect();
+      last[0].style.setProperty('--mx',(last[1]-r.left)+'px');last[0].style.setProperty('--my',(last[2]-r.top)+'px')});
+  },{passive:true});
 })();
 </script>
 </body>
